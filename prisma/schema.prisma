@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum QRType {
+  WEBSITE
+  WIFI
+  EMAIL
+  PHONE
+  SMS
+  WHATSAPP
+  VCARD
+  PDF
+  IMAGE
+  EVENT
+}
+
+enum QRCategory {
+  BUSINESS
+  RESTAURANT
+  EDUCATION
+  PERSONAL
+  EVENT
+  MARKETING
+}
+
+model User {
+  id String @id
+
+  name  String?
+  email String  @unique
+
+  qrCodes QRCode[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model QRCode {
+  id String @id @default(cuid())
+
+  title String
+
+  type QRType
+
+  destination String
+
+  category QRCategory @default(PERSONAL)
+
+  foregroundColor String @default("#000000")
+
+  backgroundColor String @default("#FFFFFF")
+
+  qrImage String?
+
+  isDynamic Boolean @default(false)
+
+  isActive Boolean @default(true)
+
+  userId String?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  scans QRScan[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model QRScan {
+  id String @id @default(cuid())
+
+  qrCodeId String
+  qrCode   QRCode @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+
+  scannedAt DateTime @default(now())
+
+  ipAddress String?
+  userAgent String?
+  country   String?
+  city      String?
+
+  createdAt DateTime @default(now())
+}
+
+model Contact {
+  id String @id @default(cuid())
+
+  name String
+  email String
+  message String
+
+  createdAt DateTime @default(now())
+}
